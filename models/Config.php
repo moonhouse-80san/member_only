@@ -24,6 +24,13 @@ class Config {
     $config->allow_bots = ($config->allow_bots ?? '') === 'Y' ? 'Y' : 'N';
     $config->module_srls = array_map('intval', (array)($config->module_srls ?? []));
     $config->group_srls = array_map('intval', (array)($config->group_srls ?? []));
+    // 게시글 승인 (post_approval 애드온 통합)
+    $config->approval_use = ($config->approval_use ?? '') === 'Y' ? 'Y' : 'N';
+    $config->approval_status = ($config->approval_status ?? '') === 'PRIVATE' ? 'PRIVATE' : 'SECRET';
+    $config->approval_mask_title = ($config->approval_mask_title ?? 'Y') === 'N' ? 'N' : 'Y';
+    $config->approval_module_srls = array_map('intval', (array)($config->approval_module_srls ?? []));
+    $config->approval_group_srls = array_map('intval', (array)($config->approval_group_srls ?? []));
+    $config->approval_guest = ($config->approval_guest ?? '') === 'Y' ? 'Y' : 'N';
     return $config;
   }
 }

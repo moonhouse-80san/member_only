@@ -28,6 +28,7 @@ class Admin extends Base {
       $title = trim(html_entity_decode((string)($board->browser_title ?? ''), ENT_QUOTES, 'UTF-8'));
       $row->title = $title !== '' ? $title : $row->mid;
       $row->checked = in_array($row->module_srl, $config->module_srls, true);
+      $row->approval_checked = in_array($row->module_srl, $config->approval_module_srls, true);
       $board_rows[] = $row;
     }
 
@@ -46,6 +47,7 @@ class Admin extends Base {
       $row->is_admin = ($group->is_admin ?? '') === 'Y';
       $row->is_default = ($group->is_default ?? '') === 'Y';
       $row->checked = in_array($row->group_srl, $config->group_srls, true);
+      $row->approval_checked = in_array($row->group_srl, $config->approval_group_srls, true);
       $group_rows[] = $row;
     }
 
@@ -101,6 +103,14 @@ class Admin extends Base {
     $config->board_sort = in_array($vars->board_sort ?? '', ['title', 'mid', 'created'], true) ? $vars->board_sort : 'title';
     $config->module_srls = array_values(array_filter(array_map('intval', (array)($vars->module_srls ?? []))));
     $config->group_srls = array_values(array_filter(array_map('intval', (array)($vars->group_srls ?? []))));
+
+    // 게시글 승인 (post_approval 애드온 통합)
+    $config->approval_use = ($vars->approval_use ?? '') === 'Y' ? 'Y' : 'N';
+    $config->approval_status = ($vars->approval_status ?? '') === 'PRIVATE' ? 'PRIVATE' : 'SECRET';
+    $config->approval_mask_title = ($vars->approval_mask_title ?? '') === 'Y' ? 'Y' : 'N';
+    $config->approval_module_srls = array_values(array_filter(array_map('intval', (array)($vars->approval_module_srls ?? []))));
+    $config->approval_group_srls = array_values(array_filter(array_map('intval', (array)($vars->approval_group_srls ?? []))));
+    $config->approval_guest = ($vars->approval_guest ?? '') === 'Y' ? 'Y' : 'N';
 
     $output = \ModuleController::getInstance()->insertModuleConfig('member_only', $config);
     if (!$output->toBool()) {

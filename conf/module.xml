@@ -5,11 +5,16 @@
     <action name="procMember_onlyAdminInsertConfig" class="Controllers\Admin" />
     <action name="dispMember_onlyPassword" class="Controllers\Unlock" />
     <action name="procMember_onlyUnlock" class="Controllers\Unlock" />
+    <action name="procMember_onlyApproveDocument" class="Controllers\Approve" standalone="true" />
   </actions>
   <eventHandlers>
     <eventHandler before="moduleObject.proc" class="Controllers\EventHandlers" method="beforeProc" />
     <eventHandler after="document.getDocumentList" class="Controllers\EventHandlers" method="afterGetDocumentList" />
     <eventHandler after="document.getNoticeList" class="Controllers\EventHandlers" method="afterGetDocumentList" />
+    <eventHandler before="document.getDocumentList" class="Controllers\EventHandlers" method="beforeGetDocumentList" />
+    <eventHandler after="moduleObject.proc" class="Controllers\EventHandlers" method="afterProc" />
+    <eventHandler before="document.insertDocument" class="Controllers\EventHandlers" method="beforeInsertDocument" />
+    <eventHandler before="document.updateDocument" class="Controllers\EventHandlers" method="beforeUpdateDocument" />
   </eventHandlers>
   <menus>
     <menu name="member_only">

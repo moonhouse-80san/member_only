@@ -169,6 +169,119 @@
       </div>
     </section>
 
+    <!-- 게시글 승인 (post_approval 애드온 통합) -->
+    <section class="mo-card">
+      <div class="mo-card-head">
+        게시글 승인 <span class="mo-card-head-sub">지정한 회원그룹의 새 글을 관리자 승인 후 공개</span>
+      </div>
+      <div class="mo-card-body">
+        <p class="mo-note">사용하면 대상 회원이 새 글을 쓸 때 <b>비밀글 또는 비공개</b>로 저장되고, 글을 수정해도 상태는 바뀌지 않습니다. 공개 전환(승인)은 <b>관리자와 해당 게시판 관리자</b>만 할 수 있습니다. 임시저장 글은 등록할 때 적용됩니다.</p>
+        <div class="mo-form-rows">
+          <div class="mo-form-row">
+            <span class="mo-label">사용</span>
+            <div class="mo-control mo-control-stack">
+              <label class="mo-radio"><input type="checkbox" name="approval_use" value="Y" class="mo-radio-input" @checked($config->approval_use === 'Y') /> <span>게시글 승인 사용</span></label>
+              <span class="mo-hint">기존 <b>post_approval</b> 애드온을 쓰고 있었다면 중복 적용되지 않도록 애드온은 꺼 주세요.</span>
+            </div>
+          </div>
+          <div class="mo-form-row">
+            <span class="mo-label">저장 상태</span>
+            <div class="mo-control mo-control-stack">
+              <div class="mo-radios">
+                <label class="mo-radio"><input type="radio" name="approval_status" value="SECRET" class="mo-radio-input" @checked($config->approval_status === 'SECRET') /> <span>비밀글 (작성자 본인과 관리자만 열람)</span></label>
+                <label class="mo-radio"><input type="radio" name="approval_status" value="PRIVATE" class="mo-radio-input" @checked($config->approval_status === 'PRIVATE') /> <span>비공개 (승인 대기)</span></label>
+              </div>
+              <span class="mo-hint"><b>비밀글</b>은 모든 방문자의 목록에 보이고 권한 없는 방문자에게는 제목이 가려집니다. 승인은 관리자가 글을 수정해 비밀글 체크를 풀고 저장하면 됩니다.<br /><b>비공개</b>로 저장된 글은 일반 방문자의 게시판 목록에 나오지 않고, <b>관리자·게시판 관리자</b>의 목록에만 제목 앞에 <b>[승인 대기]</b>가 붙어 보입니다. 승인 대기 글을 열면 본문 위에 <b>공개로 승인 / 비밀글로 승인</b> 버튼이 나타납니다.</span>
+            </div>
+          </div>
+          <div class="mo-form-row">
+            <span class="mo-label">비밀글 제목</span>
+            <div class="mo-control mo-control-stack">
+              <label class="mo-radio"><input type="checkbox" name="approval_mask_title" value="Y" class="mo-radio-input" @checked($config->approval_mask_title === 'Y') /> <span>권한 없는 방문자에게 제목을 "비밀글입니다."로 가리기</span></label>
+              <span class="mo-hint">아래에서 선택한 게시판(비우면 모든 게시판)의 비밀글에 적용됩니다. 작성자 본인, 관리자, 게시판 관리자에게는 원래 제목이 보입니다.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 승인 대상 회원그룹 -->
+    <section class="mo-card" data-mo-picker>
+      <div class="mo-card-head">
+        승인 대상 회원그룹 <span class="mo-card-head-sub">새 글이 승인 대기로 저장될 그룹 선택</span>
+      </div>
+      <div class="mo-card-body">
+        <p class="mo-note">아무것도 선택하지 않으면 <b>관리자를 제외한 모든 사용자(비회원 포함)</b>가 대상입니다. <b>비로그인</b>만 선택하면 비회원 글만 승인 대기로 저장되고, 그룹을 함께 선택하면 비회원과 해당 그룹 회원이 대상입니다.</p>
+
+        @if (count($group_rows))
+        <div class="mo-modtoolbar">
+          <div class="mo-modtools">
+            <button type="button" class="mo-btn mo-btn-ghost mo-modules-all">전체 선택</button>
+          </div>
+          <span class="mo-modcount"><b class="mo-modcount-num">0</b>개 선택됨</span>
+        </div>
+
+        <div class="mo-modules">
+          <label @class(['mo-module-item', 'mo-is-checked' => $config->approval_guest === 'Y'])>
+            <input type="checkbox" name="approval_guest" value="Y" class="mo-module-input" @checked($config->approval_guest === 'Y') />
+            <span class="mo-module-text">
+              <span class="mo-module-name"><span>비로그인</span><span class="mo-module-tag mo-module-tag-muted">비회원</span></span>
+              <span class="mo-module-meta">guest</span>
+            </span>
+          </label>
+          @foreach ($group_rows as $group)
+          <label @class(['mo-module-item', 'mo-is-checked' => $group->approval_checked])>
+            <input type="checkbox" name="approval_group_srls[]" value="{{ $group->group_srl }}" class="mo-module-input" @checked($group->approval_checked) />
+            <span class="mo-module-text">
+              <span class="mo-module-name">
+                <span>{{ $group->title }}</span>
+                @if ($group->is_admin)<span class="mo-module-tag">관리자</span>@endif
+                @if ($group->is_default)<span class="mo-module-tag mo-module-tag-muted">기본</span>@endif
+              </span>
+              <span class="mo-module-meta">group <span class="mo-module-sep">·</span> {{ $group->group_srl }}</span>
+            </span>
+          </label>
+          @endforeach
+        </div>
+        @else
+        <p class="mo-empty-modules">표시할 회원그룹이 없습니다.</p>
+        @endif
+      </div>
+    </section>
+
+    <!-- 승인 적용 게시판 -->
+    <section class="mo-card" data-mo-picker>
+      <div class="mo-card-head">
+        승인 적용 게시판 <span class="mo-card-head-sub">게시글 승인을 적용할 게시판 선택</span>
+      </div>
+      <div class="mo-card-body">
+        <p class="mo-note">선택하지 않으면 <b>모든 게시판</b>에 적용됩니다. 위의 '적용할 게시판'(회원 전용)과는 따로 설정됩니다.</p>
+
+        @if (count($board_rows))
+        <div class="mo-modtoolbar">
+          <div class="mo-modtools">
+            <button type="button" class="mo-btn mo-btn-ghost mo-modules-all">전체 선택</button>
+          </div>
+          <span class="mo-modcount"><b class="mo-modcount-num">0</b>개 선택됨</span>
+        </div>
+
+        <div class="mo-modules">
+          @foreach ($board_rows as $board)
+          <label @class(['mo-module-item', 'mo-is-checked' => $board->approval_checked])>
+            <input type="checkbox" name="approval_module_srls[]" value="{{ $board->module_srl }}" class="mo-module-input" @checked($board->approval_checked) />
+            <span class="mo-module-text">
+              <span class="mo-module-name"><span>{{ $board->title }}</span></span>
+              <span class="mo-module-meta">{{ $board->mid }} <span class="mo-module-sep">·</span> BOARD</span>
+            </span>
+          </label>
+          @endforeach
+        </div>
+        @else
+        <p class="mo-empty-modules">표시할 게시판이 없습니다.</p>
+        @endif
+      </div>
+    </section>
+
     <div class="mo-savebar">
       <button type="submit" class="mo-btn mo-btn-primary">설정 저장</button>
     </div>
